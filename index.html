@@ -84,6 +84,22 @@ function schedule(){
 if(!soundAllowed(kind)||ctx.state!=='running')return;
 const good=kind==='good',notes=good?[[523.25,0,.15],[659.25,.11,.16],[783.99,.22,.18],[1046.5,.34,.35]]:[[392,.065,.28],[311.13,.415,.28],[261.63,.765,.52]];
 const start=ctx.currentTime+.025;
+if(kind==='castle'||kind==='victory'){
+const final=kind==='victory';
+// Original short fanfare in C major; the last arrival adds a higher phrase.
+const melody=[[392,0,.15],[392,.19,.15],[523.25,.38,.32],[659.25,.76,.18],[783.99,1.0,.46],[659.25,1.52,.18],[783.99,1.76,.18],[1046.5,2.0,.76]];
+if(final)melody.push([783.99,2.87,.15],[987.77,3.06,.15],[1046.5,3.25,.74]);
+const harmony=[[261.63,.38,.32],[329.63,.76,.18],[392,1.0,.46],[261.63,2.0,.76],[329.63,2.0,.76],[523.25,2.0,.76]];
+if(final)harmony.push([261.63,3.25,.74],[392,3.25,.74],[659.25,3.25,.74]);
+const voices=[...melody.map(n=>[...n,.12]),...harmony.map(n=>[...n,.042])];
+for(const [hz,offset,duration,level] of voices){
+const t=start+.075+offset,osc=ctx.createOscillator(),gain=ctx.createGain();
+osc.type='triangle';osc.frequency.setValueAtTime(hz,t);
+gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(level,t+.025);gain.gain.setValueAtTime(level*.8,t+duration*.60);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+duration+.02);osc.onended=()=>{osc.disconnect();gain.disconnect()};
+}
+return;
+}
 if(kind==='step'){
 const length=Math.floor(ctx.sampleRate*.038),buffer=ctx.createBuffer(1,length,ctx.sampleRate),samples=buffer.getChannelData(0);
 for(let j=0;j<length;j++){const t=j/ctx.sampleRate;samples[j]=((Math.random()*2-1)*.55+Math.sin(2*Math.PI*520*t)*.45)*Math.exp(-t*115)}
@@ -154,6 +170,7 @@ else{const root=document.documentElement,enter=root.requestFullscreen||root.webk
 function celebrate(i){
 if(celebrating)return;celebrating=true;
 const box=$('celebration'),last=s.players.every(p=>p.inside);
+playSound(last?'victory':'castle');
 if(!Array.isArray(s.celebrations)||s.celebrations.length!==4)s.celebrations=shuffle([0,1,2,3]);
 const mode=s.celebrations[Math.max(0,insideCount()-1)%4],variants=['confetti','stars','flags','fireworks'],icons=['◆','★','⚑','✦'],names=['¡Bienvenido al castillo!','¡Una llegada brillante!','¡El castillo te recibe!','¡Una entrada triunfal!'];
 const colors=['#f4d27d','#fff5db','#df8c9b','#86c6a1','#8ab6d6','#d1a5ee'];
