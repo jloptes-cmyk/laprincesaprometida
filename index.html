@@ -222,7 +222,59 @@ body{background:radial-gradient(ellipse at 35% 10%,#faf3e3 0%,#e9dec4 70%,#dbccb
 @media(orientation:landscape) and (min-width:600px){.right-panel{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto minmax(max-content,1fr);height:calc(100vh - 16px);height:calc(100dvh - 16px);align-self:center;align-items:center;gap:8px}.right-panel>.mission{grid-area:auto;grid-row:2}.right-panel>.menu-area{grid-row:3;align-self:start;margin-top:8px}}
 @media(orientation:landscape) and (min-width:600px) and (max-height:540px){.right-panel{display:flex;height:auto;gap:5px}.right-panel>.menu-area{margin-top:0;align-self:center}.settings-trigger{min-height:32px;padding:3px 10px;font-size:12px;min-width:85px}.settings-trigger svg{width:23px;height:23px}}
 @media(orientation:portrait),(max-width:599px){main{grid-template-areas:"title" "menu" "heroes" "turn" "board" "mission" "message" "controls"}.menu-area{justify-content:flex-end;margin-bottom:4px}.settings-trigger{min-height:36px;padding:3px 10px;font-size:12px;min-width:90px}.settings-trigger svg{width:25px;height:25px}}
-</style></head><body><main><aside class="left-panel" aria-label="Personajes y turno"><header><small>AVENTURA COOPERATIVA</small><h1 class="game-logo"><span class="logo-swords" aria-hidden="true"></span><span>La princesa<br>prometida</span></h1><p>Rescate en Florin</p></header><section class="player-area" aria-label="Personajes"><div id="heroes"></div><div class="turn clock-only"><div class="game-clock" id="gameClock" hidden><span>⏳</span><div><small>Tiempo restante</small><strong id="clockValue" role="timer" aria-live="off">25:00</strong></div><span class="clock-bar"><i id="clockBar"></i></span></div></div><div id="message" role="status" aria-live="polite"></div><div class="controls"><button class="btn share" id="share">❤️ Compartir vida</button></div></section></aside><div class="frame"><div id="board" aria-label="Tablero de 10 por 10 con castillo central"></div></div><aside class="right-panel" aria-label="Objetivos de la aventura"><section class="mission" id="mission"><div class="missionhead"><span>Nuestra misión</span><span id="progress">0/16</span></div><div class="bar"><i id="bar"></i></div><div id="goals"></div><div id="castleStatus" class="castle-status" role="status"></div><div id="pillReserve" class="pill-reserve" hidden><span id="pillStatus"></span><button class="btn" id="revive">🍫 Resucitar</button></div></section><div class="menu-area"><button type="button" class="settings-trigger" id="settingsOpen" aria-label="Menú" title="Menú"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#344e55" stroke="#b18b49" stroke-width="2"/><path d="M20 6H28L29 12L32 13L37 10L43 16L40 21L41 24L46 26L44 34L38 34L36 37L37 42L29 46L25 41H22L18 46L10 42L11 36L8 34L3 34L1 26L7 24L8 20L5 16L11 10L16 13L19 12Z" transform="translate(3 3) scale(.875)" fill="#d7ad61" stroke="#513b25" stroke-width="1.6" stroke-linejoin="round"/><circle cx="24" cy="24" r="12" fill="#f1d394" stroke="#6f512d" stroke-width="1.4"/><circle cx="24" cy="24" r="7" fill="#344e55" stroke="#98723e" stroke-width="2"/><path d="M14 19Q17 13 24 13" fill="none" stroke="#fff1c6" stroke-width="1.5" stroke-linecap="round"/></svg><span>Menú</span></button></div><span id="storage" hidden>Partida guardada en este dispositivo</span></aside></main><div class="overlay" id="overlay" hidden><div class="dialog" id="dialog" role="dialog" aria-modal="true"></div></div><div id="celebration" class="celebration" role="dialog" aria-modal="true" aria-label="Celebración del castillo" hidden></div><script>
+
+/* Paneles laterales proporcionados al tablero. El menú queda sobre la misión. */
+@media (orientation:landscape) and (min-width:600px){
+  main{
+    --board-size:min(calc(100vh - 24px),calc((100vw - 48px) / 1.85),960px);
+    --board-size:min(calc(100dvh - 24px),calc((100vw - 48px) / 1.85),960px);
+    max-width:1840px;
+    grid-template-columns:minmax(0,calc(var(--board-size)*.39)) minmax(0,var(--board-size)) minmax(0,calc(var(--board-size)*.46));
+    justify-content:center;gap:clamp(6px,1vw,16px);
+  }
+  .left-panel,.right-panel{width:100%;justify-items:stretch;align-items:center;min-width:0}
+  .left-panel>header,.left-panel>.player-area{grid-column:1;width:100%}
+  .right-panel{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(max-content,1fr) auto minmax(0,1fr)}
+  .right-panel>.menu-area{grid-area:1 / 1;align-self:center;justify-self:stretch;margin:0;width:100%}
+  .right-panel>.mission{grid-area:2 / 1;align-self:center;justify-self:stretch;width:100%;min-width:0;max-width:none}
+  .settings-trigger{min-width:120px;min-height:44px;font-size:15px}
+  #heroes{gap:clamp(5px,.65vw,9px)}
+  .hero{grid-template-columns:clamp(34px,calc(var(--board-size)*.057),54px) minmax(0,1fr) auto;column-gap:clamp(4px,.55vw,9px);padding:clamp(6px,.65vw,10px);min-height:clamp(55px,calc(var(--board-size)*.09),86px)}
+  .hero .avatar{font-size:clamp(23px,calc(var(--board-size)*.04),36px)}
+  .hero .avatar>.art-icon{width:1.38em;height:1.38em}
+  .hero b{font-size:clamp(12px,calc(var(--board-size)*.019),18px)}
+  .hero .hp{font-size:clamp(13px,calc(var(--board-size)*.024),22px)}
+  .hero small,.hero .player-name{font-size:clamp(10px,calc(var(--board-size)*.014),13px)}
+  .hero-die{width:clamp(34px,calc(var(--board-size)*.059),54px);height:clamp(34px,calc(var(--board-size)*.059),54px)}
+  .controls .btn{font-size:clamp(12px,calc(var(--board-size)*.017),16px);min-height:clamp(36px,calc(var(--board-size)*.05),46px)}
+  #message{font-size:clamp(11px,calc(var(--board-size)*.015),14px)}
+  .mission{padding:clamp(6px,calc(var(--board-size)*.012),12px);border-radius:14px}
+  .missionhead{font-size:clamp(13px,calc(var(--board-size)*.025),23px)}
+  .mission .bar{height:clamp(5px,calc(var(--board-size)*.01),9px);margin:7px 0 9px}
+  #goals{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(3px,calc(var(--board-size)*.008),7px)}
+  #goals .goal{container-type:inline-size;aspect-ratio:1;min-width:0;padding:3px 1px;gap:2px}
+  #goals .goal>span{width:100%;flex:1;min-height:0;display:flex;justify-content:center;align-items:center}
+  #goals .goal>span>.art-icon{width:77cqw;height:77cqw;max-height:100%;aspect-ratio:1;flex:none}
+  #goals .goal small{font-size:clamp(8px,calc(var(--board-size)*.014),13px);line-height:1.1;white-space:normal;text-align:center;overflow:visible;text-overflow:clip;max-width:100%;flex:none}
+  .castle-status{font-size:clamp(10px,calc(var(--board-size)*.015),14px);padding:7px}
+}
+@media (orientation:landscape) and (min-width:600px) and (max-height:540px){
+  main{gap:5px;--board-size:min(calc(100dvh - 20px),calc((100vw - 30px) / 1.85))}
+  .left-panel,.right-panel{height:auto;display:flex;justify-content:center;align-items:stretch;gap:5px}
+  .right-panel>.menu-area{order:0;align-self:center}.right-panel>.mission{order:1}
+  .settings-trigger{min-width:90px;min-height:32px;font-size:12px}
+  #heroes{gap:3px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero{grid-template-columns:minmax(0,1fr) auto;min-height:0;padding:3px;column-gap:1px}
+  .hero .avatar{font-size:20px}.hero .avatar>.art-icon{width:1.15em;height:1.15em}
+  .hero b{font-size:10px}.hero .hp{font-size:12px}.hero small,.hero .player-name{font-size:8px}
+  .hero-die{width:28px;height:28px}.controls .btn{min-height:29px;font-size:11px}#message{font-size:10px}
+  .mission{padding:5px}.mission .bar{margin:4px 0 5px;height:5px}#goals{gap:3px}
+  #goals .goal{height:auto;aspect-ratio:1;gap:1px;padding:2px 1px}
+  #goals .goal>span>.art-icon{width:70cqw;height:70cqw}
+  #goals .goal small{font-size:clamp(7px,calc(var(--board-size)*.018),9px)}
+  .castle-status{font-size:9px;padding:4px}
+}
+</style></head><body><main><aside class="left-panel" aria-label="Personajes y turno"><header><small>AVENTURA COOPERATIVA</small><h1 class="game-logo"><span class="logo-swords" aria-hidden="true"></span><span>La princesa<br>prometida</span></h1><p>Rescate en Florin</p></header><section class="player-area" aria-label="Personajes"><div id="heroes"></div><div class="turn clock-only"><div class="game-clock" id="gameClock" hidden><span>⏳</span><div><small>Tiempo restante</small><strong id="clockValue" role="timer" aria-live="off">25:00</strong></div><span class="clock-bar"><i id="clockBar"></i></span></div></div><div id="message" role="status" aria-live="polite"></div><div class="controls"><button class="btn share" id="share">❤️ Compartir vida</button></div></section></aside><div class="frame"><div id="board" aria-label="Tablero de 10 por 10 con castillo central"></div></div><aside class="right-panel" aria-label="Objetivos de la aventura"><div class="menu-area"><button type="button" class="settings-trigger" id="settingsOpen" aria-label="Menú" title="Menú"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#344e55" stroke="#b18b49" stroke-width="2"/><path d="M20 6H28L29 12L32 13L37 10L43 16L40 21L41 24L46 26L44 34L38 34L36 37L37 42L29 46L25 41H22L18 46L10 42L11 36L8 34L3 34L1 26L7 24L8 20L5 16L11 10L16 13L19 12Z" transform="translate(3 3) scale(.875)" fill="#d7ad61" stroke="#513b25" stroke-width="1.6" stroke-linejoin="round"/><circle cx="24" cy="24" r="12" fill="#f1d394" stroke="#6f512d" stroke-width="1.4"/><circle cx="24" cy="24" r="7" fill="#344e55" stroke="#98723e" stroke-width="2"/><path d="M14 19Q17 13 24 13" fill="none" stroke="#fff1c6" stroke-width="1.5" stroke-linecap="round"/></svg><span>Menú</span></button></div><section class="mission" id="mission"><div class="missionhead"><span>Nuestra misión</span><span id="progress">0/16</span></div><div class="bar"><i id="bar"></i></div><div id="goals"></div><div id="castleStatus" class="castle-status" role="status"></div><div id="pillReserve" class="pill-reserve" hidden><span id="pillStatus"></span><button class="btn" id="revive">🍫 Resucitar</button></div></section><span id="storage" hidden>Partida guardada en este dispositivo</span></aside></main><div class="overlay" id="overlay" hidden><div class="dialog" id="dialog" role="dialog" aria-modal="true"></div></div><div id="celebration" class="celebration" role="dialog" aria-modal="true" aria-label="Celebración del castillo" hidden></div><script>
 (()=>{'use strict';const $=id=>document.getElementById(id),KEY='florin-v3';const heroes=[['Buttercup','👸','#ae467b'],['Westley','🥷','#485c78'],['Íñigo','🤺','#986024'],['Fezzik','💪','#397d60']];const types={meadow:['🌿','Pradera',63],heart:['❤️','Corazón',5],rock:['🪨','Acantilado',5],swamp:['🌳','Pantano',3],rat:['🐀','Rata gigante',3],fire:['🔥','Fuego',2],vizzini:['🍷','Vizzini',1],machine:['⚙️','Máquina de la muerte',1],max:['🧙','Milagroso Max',1],cart:['🛒','Carretilla',1],cloak:['🧥','Capa',1],sword:['⚔️','Espada',1],torch:['🕯️','Antorcha',1],horse:['🐎','Caballo',1],pill:['🍫','Píldora',1],kiss:['💋','Beso',1],key:['🗝️','Llave',1]};const goals=['rock','rock','rock','rock','rock','swamp','swamp','swamp','cart','cloak','sword','torch','horse','pill','kiss','key'],danger=['rat','fire','vizzini','machine'],dice=['⚀','⚁','⚂','⚃','⚄','⚅'],edges=Array.from({length:100},(_,i)=>i).filter(i=>i<10||i>=90||i%10===0||i%10===9);const castleCells=new Set([43,44,45,46,53,54,55,56]);let s=null,rolling=false,castlePainted=false,celebrating=false,celebrationTimer=null,revealCell=-1,revealTimer=null,focusGame=null,focusTurn=-1,focusUntil=0,focusTimer=null;
 let audioCtx=null,soundPrefs={step:true,effects:true};
 try{const legacy=localStorage.getItem('florin-sound')!=='off';for(const k of ['step','effects']){const v=localStorage.getItem('florin-sound-'+k);soundPrefs[k]=v===null?legacy:v!=='off'}}catch(e){}
